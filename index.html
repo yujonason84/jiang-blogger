@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>島嶼行旅誌 Formosa Journal — 台灣深度旅遊與生活美學</title>
+    
+    <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        surface: {
+                            light: '#FBFBFD',
+                            dark: '#0B0C0E',
+                        },
+                        card: {
+                            light: '#FFFFFF',
+                            dark: '#16181D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle scrollbar & editorial refinements */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.35);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #0F172A;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        .dark input[type="range"]::-webkit-slider-thumb {
+            background: #F8FAFC;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+    </style>
+</head>
+<body class="bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100 font-sans transition-colors duration-300 selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-slate-900">
+
+    <!-- Sticky Glassmorphism Header -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/75 dark:bg-[#0B0C0E]/75 border-b border-slate-200/70 dark:border-slate-800/70 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand -->
+                <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2C8.5 7 6 11 6 15a6 6 0 0 0 12 0c0-4-2.5-8-6-13z"/>
+                            <path d="M12 10v11"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block font-serif text-lg sm:text-xl font-bold tracking-tight leading-none">島嶼行旅誌</span>
+                        <span class="block text-[10px] sm:text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mt-0.5">Formosa Journal</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#articles-section" class="hover:text-slate-900 dark:hover:text-white transition-colors">精選遊記</a>
+                    <a href="#budget-section" class="hover:text-slate-900 dark:hover:text-white transition-colors">預算試算</a>
+                    <button onclick="toggleSavedFilter()" id="nav-saved-btn" class="flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white transition-colors">
+                        <span>我的收藏</span>
+                        <span id="nav-saved-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">0</span>
+                    </button>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openCreateModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>撰寫新遊記</span>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" aria-label="切換深淺色模式" class="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+        <!-- Hero Section -->
+        <section class="pt-12 pb-14 sm:pt-20 sm:pb-20 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 text-xs font-medium text-slate-600 dark:text-slate-300 mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>台灣深度旅遊・風土與生活美學誌</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.18] mb-6">
+                    在山海與巷弄之間，<br class="hidden sm:inline">重新閱讀這座島嶼的風景。
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8 max-w-2xl">
+                    從九份微雨中的老茶屋、台南午後的紅磚光影，到太平洋畔的七星潭浪聲。我們以緩慢的步調記錄台灣的四季、鐵道、老宅與味蕾記憶，陪你規劃下一趟更有溫度的島嶼旅行。
+                </p>
+
+                <!-- Hero Actions -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-12">
+                    <button onclick="openCreateModal()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-sm font-medium shadow-md shadow-slate-900/10 dark:shadow-none transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        <span>撰寫新遊記</span>
+                    </button>
+                    <a href="#budget-section" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 text-sm font-medium transition-all active:scale-95">
+                        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>行程預算試算</span>
+                    </a>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-6 sm:gap-10 pt-8 border-t border-slate-200/70 dark:border-slate-800/70 max-w-lg">
+                    <div>
+                        <div id="stat-total-posts" class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">6</div>
+                        <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">精選深度遊記</div>
+                    </div>
+                    <div>
+                        <div class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">5 大區</div>
+                        <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">本島與離島風土</div>
+                    </div>
+                    <div>
+                        <div id="stat-saved-posts" class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</div>
+                        <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">我的收藏篇數</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search Section -->
+        <section id="articles-section" class="pt-12 sm:pt-16">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
+                <!-- Category Pills -->
+                <div id="filter-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Instant Search Bar -->
+                <div class="relative w-full lg:w-80 shrink-0">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="搜尋標題、縣市、景點或標籤..." 
+                        class="w-full pl-11 pr-10 py-2.5 rounded-full bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-white/20 transition-all"
+                    >
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Articles Grid -->
+            <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+                <!-- Article cards rendered by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-20 px-4 rounded-3xl bg-white dark:bg-card-dark border border-slate-200/70 dark:border-slate-800/70">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+                </div>
+                <h3 class="font-serif text-lg font-semibold text-slate-900 dark:text-white mb-2">找不到符合條件的遊記</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">試著切換其他地區分類、清除搜尋關鍵字，或是親自寫下你的第一篇台灣旅行筆記。</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition-opacity">
+                    顯示全部遊記
+                </button>
+            </div>
+        </section>
+
+        <!-- Interactive Taiwan Trip Budget Calculator -->
+        <section id="budget-section" class="mt-24 sm:mt-32 pt-12 border-t border-slate-200/70 dark:border-slate-800/70">
+            <div class="mb-10">
+                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Trip Planner</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2">台灣旅遊預算試算器</h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+                    即時估算你的島嶼行程開銷。自由調整天數、人數、交通與住宿等級，快速掌握每人平均花費與總預算分配。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Controls Panel -->
+                <div class="lg:col-span-7 bg-white dark:bg-card-dark rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-7">
+                    
+                    <!-- Days & Travelers -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5">
+                                <label for="calc-days" class="text-sm font-medium text-slate-700 dark:text-slate-300">旅遊天數</label>
+                                <span id="calc-days-val" class="text-sm font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">3 天 2 夜</span>
+                            </div>
+                            <input type="range" id="calc-days" min="1" max="10" value="3" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1"><span>1天</span><span>5天</span><span>10天</span></div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5">
+                                <label for="calc-people" class="text-sm font-medium text-slate-700 dark:text-slate-300">同行人數</label>
+                                <span id="calc-people-val" class="text-sm font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">2 人</span>
+                            </div>
+                            <input type="range" id="calc-people" min="1" max="10" value="2" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1"><span>1人</span><span>5人</span><span>10人</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Transport Mode -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">主要交通方式</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="calc-transport-group">
+                            <button type="button" data-transport="hsr" class="calc-opt-btn p-3 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">高鐵</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">快速舒適</div>
+                            </button>
+                            <button type="button" data-transport="tra" class="calc-opt-btn p-3 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">台鐵</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">鐵道慢旅</div>
+                            </button>
+                            <button type="button" data-transport="car" class="calc-opt-btn p-3 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">自駕租車</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">多人分攤划算</div>
+                            </button>
+                            <button type="button" data-transport="public" class="calc-opt-btn p-3 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">大眾運輸</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">客運與捷運</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accommodation Tier -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">住宿等級（每晚估算）</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="calc-hotel-group">
+                            <button type="button" data-hotel="hostel" class="calc-opt-btn p-3.5 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">青年旅舍</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">約 NT$ 850 / 人晚</div>
+                            </button>
+                            <button type="button" data-hotel="boutique" class="calc-opt-btn p-3.5 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">精品商旅</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">約 NT$ 2,200 / 人晚</div>
+                            </button>
+                            <button type="button" data-hotel="resort" class="calc-opt-btn p-3.5 rounded-2xl border text-left transition-all">
+                                <div class="text-sm font-semibold">溫泉飯店</div>
+                                <div class="text-[11px] opacity-70 mt-0.5">約 NT$ 4,800 / 人晚</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daily Food & Activity -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2.5">
+                            <label for="calc-daily" class="text-sm font-medium text-slate-700 dark:text-slate-300">每日餐飲與門票活動預算（每人）</label>
+                            <span id="calc-daily-val" class="text-sm font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-3 py-0.5 rounded-full">NT$ 1,200</span>
+                        </div>
+                        <input type="range" id="calc-daily" min="500" max="5000" step="100" value="1200" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1"><span>NT$ 500 (輕旅)</span><span>NT$ 2,500 (美食)</span><span>NT$ 5,000 (奢華)</span></div>
+                    </div>
+                </div>
+
+                <!-- Summary Result Card -->
+                <div class="lg:col-span-5 bg-slate-900 dark:bg-slate-900/90 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-xs uppercase tracking-[0.18em] text-slate-400">Estimated Budget</span>
+                        <span id="calc-badge-summary" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-200">3 天・2 人</span>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="text-sm text-slate-400 mb-1">預估總旅費</div>
+                        <div id="calc-total-cost" class="font-serif text-4xl sm:text-5xl font-bold tracking-tight">NT$ 22,600</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between mb-7">
+                        <span class="text-sm text-slate-300">平均每人花費</span>
+                        <span id="calc-per-person" class="text-xl font-bold text-emerald-400">NT$ 11,300</span>
+                    </div>
+
+                    <!-- Visual Breakdown Bar -->
+                    <div class="mb-5">
+                        <div class="text-xs text-slate-400 mb-2">費用佔比視覺化</div>
+                        <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-800">
+                            <div id="bar-transport" class="bg-sky-400 h-full transition-all duration-300" style="width: 30%"></div>
+                            <div id="bar-hotel" class="bg-amber-400 h-full transition-all duration-300" style="width: 40%"></div>
+                            <div id="bar-food" class="bg-emerald-400 h-full transition-all duration-300" style="width: 30%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Details -->
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                <span>交通費用</span>
+                            </div>
+                            <div class="font-medium">
+                                <span id="cost-transport">NT$ 0</span>
+                                <span id="pct-transport" class="text-xs text-slate-400 ml-1">(0%)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                <span>住宿費用</span>
+                            </div>
+                            <div class="font-medium">
+                                <span id="cost-hotel">NT$ 0</span>
+                                <span id="pct-hotel" class="text-xs text-slate-400 ml-1">(0%)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                <span>餐飲與活動</span>
+                            </div>
+                            <div class="font-medium">
+                                <span id="cost-food">NT$ 0</span>
+                                <span id="pct-food" class="text-xs text-slate-400 ml-1">(0%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 mt-6 pt-5 border-t border-white/10 leading-relaxed">
+                        * 以上金額為台灣一般平假日旅遊參考估算，實際花費將依淡旺季、車票折扣與個人消費習慣有所不同。
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-10 bg-white/50 dark:bg-card-dark/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <div class="font-serif font-semibold text-slate-900 dark:text-white">島嶼行旅誌 Formosa Journal</div>
+            <div>以溫柔的視角，收藏台灣的山海、鐵道與人情味。</div>
+        </div>
+    </footer>
+
+    <!-- Full Article Reader Modal -->
+    <div id="reader-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-6 bg-slate-950/60 backdrop-blur-sm transition-opacity">
+        <div class="relative w-full h-full sm:h-auto sm:max-h-[90vh] max-w-3xl bg-white dark:bg-card-dark sm:rounded-3xl shadow-2xl overflow-y-auto flex flex-col">
+            <!-- Sticky Modal Top Bar -->
+            <div class="sticky top-0 z-10 flex items-center justify-between px-5 sm:px-8 py-4 bg-white/85 dark:bg-card-dark/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
+                <div class="flex items-center gap-2">
+                    <span id="reader-region-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">北部</span>
+                    <span id="reader-location" class="text-xs text-slate-500 dark:text-slate-400">新北・九份</span>
+                </div>
+                <button onclick="closeReaderModal()" aria-label="關閉文章" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div id="reader-content-area" class="p-6 sm:p-10 space-y-8">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Create New Post Modal -->
+    <div id="create-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-6 bg-slate-950/60 backdrop-blur-sm">
+        <div class="relative w-full h-full sm:h-auto sm:max-h-[90vh] max-w-2xl bg-white dark:bg-card-dark sm:rounded-3xl shadow-2xl overflow-y-auto">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/90 dark:bg-card-dark/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
+                <h3 class="font-serif text-lg font-bold text-slate-900 dark:text-white">撰寫新遊記</h3>
+                <button onclick="closeCreateModal()" aria-label="關閉視窗" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="create-post-form" onsubmit="handleCreatePost(event)" class="p-6 sm:p-8 space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">文章標題 *</label>
+                    <input type="text" id="post-title" required placeholder="例如：宜蘭太平山見晴懷古步道：漫步霧林與舊鐵道" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">地區分類 *</label>
+                        <select id="post-region" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                            <option value="北部">北部</option>
+                            <option value="中部">中部</option>
+                            <option value="南部">南部</option>
+                            <option value="東部">東部</option>
+                            <option value="離島">離島</option>
+                            <option value="在地美食">在地美食</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">縣市與地點 *</label>
+                        <input type="text" id="post-location" required placeholder="例如：宜蘭・大同" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">閱讀時間 *</label>
+                        <input type="text" id="post-readtime" required value="5 分鐘" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">標籤（以逗號分隔）</label>
+                        <input type="text" id="post-tags" placeholder="山林, 鐵道, 秘境" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">封面色系主題</label>
+                        <select id="post-theme" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                            <option value="amber">暮色茶金（山城黃昏）</option>
+                            <option value="ocean">太平洋湛藍（海岸風光）</option>
+                            <option value="forest">檜木森綠（高山森林）</option>
+                            <option value="terracotta">府城磚紅（古蹟巷弄）</option>
+                            <option value="sunset">南國暖陽（沙灘夕照）</option>
+                            <option value="indigo">玄武岩靛（離島盛夏）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">文章摘要 *</label>
+                    <textarea id="post-summary" required rows="2" placeholder="用一兩句話精簡介紹這趟旅程最迷人的片刻..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">完整遊記內容（分段請換行） *</label>
+                    <textarea id="post-content" required rows="5" placeholder="寫下你的旅程故事、遇見的風景與心情..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white"></textarea>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeCreateModal()" class="px-5 py-2.5 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">取消</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-all">發佈遊記</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+        通知訊息
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // ==========================================
+        // 1. Pre-loaded Editorial Articles Data
+        // ==========================================
+        const DEFAULT_ARTICLES = [
+            {
+                id: 'jiufen-tea',
+                title: '九份山城黃昏與老茶屋慢旅',
+                region: '北部',
+                location: '新北・瑞芳',
+                date: '2026-11-18',
+                readTime: '6 分鐘',
+                tags: ['山城', '老茶屋', '夜景', '在地美食'],
+                theme: 'amber',
+                likes: 128,
+                summary: '避開正午人潮，在微雨初歇的傍晚沿著豎崎路拾級而上，看紅燈籠在霧氣中逐一點亮，於木造老茶屋裡品一壺東方美人。',
+                paragraphs: [
+                    '午後四點的九份，山谷間開始飄起細密的霧氣。當大多數一日遊的旅人正準備搭車離去，這座依山而建的礦業小鎮才真正顯露出它溫柔而深沉的模樣。沿著石階漫步，腳下是被歲月磨得圓潤的安山岩，身旁則是層層疊疊的黑油毛氈屋頂。',
+                    '推開百年老茶屋的木門，炭火燒水的微弱聲響與淡淡茶香迎面而來。選一個靠窗的榻榻米座位，遠方基隆山與深澳灣的輪廓在暮色中漸漸模糊，取而代之的是點點漁火與山城裡陸續亮起的紅燈籠。',
+                    '在這裡，時間彷彿慢了下來。沖泡一壺溫潤的東方美人茶，配上一盤手工綠豆糕與芋圓，聽著窗外偶爾傳來的風聲，感受台灣東北角獨有的濕潤與靜謐。'
+                ],
+                tips: {
+                    transport: '從台北忠孝復興站搭乘 1062 客運直達，或搭台鐵至瑞芳站轉乘公車上山。',
+                    season: '秋冬微涼季節最適合品茶賞霧，建議平日傍晚前往。',
+                    mustTry: '現煮手工芋圓、草仔粿、老茶屋炭焙烏龍茶。'
+                }
+            },
+            {
+                id: 'tainan-alleys',
+                title: '台南府城巷弄散步：老宅咖啡與古蹟光影',
+                region: '南部',
+                location: '台南・中西區',
+                date: '2026-11-05',
+                readTime: '7 分鐘',
+                tags: ['老宅咖啡', '古蹟', '散步', '在地美食'],
+                theme: 'terracotta',
+                likes: 164,
+                summary: '鑽進神農街與信義街的紅磚巷弄，在百年磨石子地板的老屋裡喝一杯手沖單品，感受府城獨有的慢活節奏與歷史層次。',
+                paragraphs: [
+                    '旅行台南最迷人的方式，不是按圖索驥趕景點，而是把地圖收起來，隨性地拐進任何一條寬度僅容兩人擦肩而過的紅磚小巷。陽光穿過老榕樹的氣根，在斑駁的牆面上投下細碎的光影。',
+                    '台南的老宅咖啡館總有一種魔力，將歷史的厚重轉化為日常的愜意。走進一棟保留著木頭窗花與磨石子地磚的兩層樓老屋，空氣中瀰漫著淺焙咖啡豆的果香，耳邊流淌著輕柔的爵士樂。',
+                    '午後四點走出咖啡館，順路前往國華街或保安路，來一碗溫體牛肉湯或是淋上烏醋的鍋燒意麵。在台南，古蹟不只是課本裡的年代，而是與美食、生活緊密交織的日常風景。'
+                ],
+                tips: {
+                    transport: '台南火車站下車後租借機車或 YouBike，中西區巷弄最適合步行探索。',
+                    season: '11 月至隔年 3 月氣候乾爽宜人，避開盛夏正午酷熱。',
+                    mustTry: '清晨溫體牛肉湯、老宅手沖咖啡、古早味布丁與碗粿。'
+                }
+            },
+            {
+                id: 'hualien-coast',
+                title: '花蓮太平洋海岸線與七星潭看海筆記',
+                region: '東部',
+                location: '花蓮・新城',
+                date: '2026-10-22',
+                readTime: '5 分鐘',
+                tags: ['太平洋', '看海', '單車', '療癒'],
+                theme: 'ocean',
+                likes: 142,
+                summary: '騎著單車沿著兩潭自行車道前行，聽著七星潭礫石被海浪捲動時發出的清脆聲響，將所有煩憂交給無邊無際的湛藍。',
+                paragraphs: [
+                    '每一次抵達花蓮，看見太平洋的那一瞬間，呼吸總會不自覺地變得深長。七星潭並非湖泊，而是一處優美的月牙形海灣，岸邊鋪滿了被海浪打磨得圓潤光滑的鵝卵石。',
+                    '當浪花湧上岸又退去，成千上萬顆礫石相互碰撞，發出如同雨聲般療癒的沙沙聲響。坐在礫石灘上，望著遠方清水斷崖的壯麗山勢垂直落入深藍色的海面，會由衷讚嘆這座島嶼的地形奇觀。',
+                    '租一台單車沿著海岸線慢騎，微鹹的海風拂過臉龐，偶爾停在路邊的小咖啡車買一杯冰美式。花蓮的藍有許多種層次，值得你花上一整個下午靜靜收藏。'
+                ],
+                tips: {
+                    transport: '搭乘台鐵太魯閣號或普悠瑪號至花蓮站，轉乘台灣好行或租車前往。',
+                    season: '春夏海色最為湛藍清澈，清晨看日出更是絕佳體驗。',
+                    mustTry: '新城老街檸檬汁、海景咖啡車、花蓮市區手作扁食。'
+                }
+            },
+            {
+                id: 'alishan-railway',
+                title: '阿里山森林鐵道：雲海、神木與晨曦日出',
+                region: '中部',
+                location: '嘉義・阿里山',
+                date: '2026-10-09',
+                readTime: '8 分鐘',
+                tags: ['森林鐵道', '日出', '雲海', '神木'],
+                theme: 'forest',
+                likes: 195,
+                summary: '搭乘紅色小火車穿梭在海拔兩千公尺的檜木霧林間，在祝山觀景台迎接第一道破曉金光，感受百年林業鐵道的經典魅力。',
+                paragraphs: [
+                    '清晨四點的阿里山車站，空氣冷冽而清甜。旅人們裹著防風外套，排隊登上緩緩進站的紅色祝山線小火車。隨著車身輕微搖晃，火車在漆黑的森林中蜿蜒爬升，窗外偶爾閃過高聳的柳杉剪影。',
+                    '當玉山群峰的稜線染上一抹淡紫與金橘，太陽如同一顆跳動的火球躍出雲海，整個觀景台響起輕微的驚嘆聲。陽光瞬間灑滿大地，將翻騰的雲海染成一片耀眼的金白。',
+                    '日出後，不妨沿著巨木群棧道慢慢走下山。千年紅檜靜靜佇立在霧氣之中，空氣裡滿是濃郁的芬多精，每一步都像是在與大自然進行一場深沉的對話。'
+                ],
+                tips: {
+                    transport: '嘉義高鐵站或台鐵站搭乘台灣好行阿里山線，或預約阿里山林業鐵路本線。',
+                    season: '秋冬容易遇見壯觀雲海，春季（3-4月）則有滿山櫻花盛開。',
+                    mustTry: '奮起湖鐵路便當、高山烏龍茶、現烤山葵胡椒餅。'
+                }
+            },
+            {
+                id: 'kenting-afternoon',
+                title: '恆春古城與墾丁秘境沙灘的南國午後',
+                region: '南部',
+                location: '屏東・恆春',
+                date: '2026-09-26',
+                readTime: '6 分鐘',
+                tags: ['古城', '沙灘', '夕陽', '南國'],
+                theme: 'sunset',
+                likes: 113,
+                summary: '穿過百年的恆春古城門，在老街品嚐一碗沁涼綠豆蒜，午後再驅車前往人煙稀少的白沙灣與龍磐草原迎接落日。',
+                paragraphs: [
+                    '提到國境之南，許多人第一個想到的是熱鬧的墾丁大街，但其實恆春鎮內藏著更迷人的日常風景。保留完整的四座古城門見證了百年歷史，而城門周邊則聚集了許多返鄉青年經營的特色小店與獨立書店。',
+                    '午後三點，陽光不再那麼炙熱，最適合騎著車沿著屏鵝公路往海邊出發。避開喧囂的主要海灘，轉進珊瑚礁岩環繞的秘境小灣，細白的貝殼沙踩起來柔軟微溫，海水清澈見底。',
+                    '傍晚時分登上龍磐公園的崩崖草原，海風強勁卻令人神清氣爽。看著夕陽緩緩沉入巴士海峽，天空從金黃轉為粉紫，這就是南國最令人上癮的自由氣息。'
+                ],
+                tips: {
+                    transport: '高鐵左營站轉乘墾丁快線至恆春轉運站，當地建議租借機車或汽車。',
+                    season: '5 月至 10 月適合戲水，秋冬則氣候溫暖舒適、人潮較少。',
+                    mustTry: '恆春古早味綠豆蒜、恆春老街洋蔥冰淇淋、後壁湖生魚片。'
+                }
+            },
+            {
+                id: 'penghu-summer',
+                title: '澎湖跳島盛夏：玄武岩柱與蔚藍海灣',
+                region: '離島',
+                location: '澎湖・西嶼',
+                date: '2026-08-19',
+                readTime: '7 分鐘',
+                tags: ['跳島', '玄武岩', '離島', '在地美食'],
+                theme: 'indigo',
+                likes: 176,
+                summary: '乘船穿梭於澎湖群島之間，近距離仰望壯麗的柱狀玄武岩地景，在奎壁山摩西分海與仙人掌冰中度過最純粹的盛夏。',
+                paragraphs: [
+                    '夏天的澎湖，是被陽光與海風徹底洗淨的透明世界。跨過澎湖跨海大橋來到西嶼，映入眼簾的是大自然鬼斧神工的大菓葉柱狀玄武岩。每逢大雨過後，岩壁前方的低窪地積水成鏡，將整排壯麗的岩柱清晰倒映在水中。',
+                    '跳島行程更是澎湖不可錯過的靈魂。搭上快艇前往七美或望安，沿途海面閃爍著碎鑽般的光芒。站在雙心石滬旁，看著先人用玄武岩與珊瑚礁堆砌出的捕魚智慧，海風中帶著淡淡的鹹味。',
+                    '傍晚回到馬公市區，走進中央老街吃一碗酸甜消暑的仙人掌冰，再點上一盤剛上岸的小管麵線。澎湖的夏天雖然熾熱，卻總讓人想一再重返。'
+                ],
+                tips: {
+                    transport: '從台北、台中或高雄搭機約 50 分鐘即可抵達澎湖機場，島上以機車代步最方便。',
+                    season: '4 月至 9 月為最佳旅遊季，4-6 月可順道欣賞澎湖國際海上花火節。',
+                    mustTry: '新鮮小管麵線、仙人掌冰、黑糖糕與二崁杏仁茶。'
+                }
+            }
+        ];
+
+        // Editorial Cover Theme Styles + Minimalist Landscape SVG
+        const COVER_THEMES = {
+            amber: {
+                gradient: 'from-amber-900 via-orange-800 to-amber-600',
+                svg: `<svg class="w-full h-full opacity-30" viewBox="0 0 400 240" preserveAspectRatio="none"><circle cx="310" cy="70" r="36" fill="#FDE68A"/><path d="M0 190 Q100 120 200 170 T400 150 L400 240 L0 240 Z" fill="#451A03"/><path d="M0 210 Q140 160 280 200 T400 185 L400 240 L0 240 Z" fill="#78350F"/></svg>`
+            },
+            terracotta: {
+                gradient: 'from-rose-900 via-red-800 to-orange-700',
+                svg: `<svg class="w-full h-full opacity-25" viewBox="0 0 400 240" preserveAspectRatio="none"><rect x="40" y="90" width="90" height="150" rx="4" fill="#FFF1F2"/><rect x="150" y="60" width="110" height="180" rx="4" fill="#FFE4E6"/><circle cx="320" cy="65" r="28" fill="#FECDD3"/><path d="M0 210 L400 210 L400 240 L0 240 Z" fill="#4C0519"/></svg>`
+            },
+            ocean: {
+                gradient: 'from-sky-900 via-blue-800 to-cyan-600',
+                svg: `<svg class="w-full h-full opacity-30" viewBox="0 0 400 240" preserveAspectRatio="none"><circle cx="90" cy="65" r="30" fill="#E0F2FE"/><path d="M0 155 Q100 130 200 155 T400 150 L400 240 L0 240 Z" fill="#0C4A6E"/><path d="M0 185 Q120 165 240 190 T400 180 L400 240 L0 240 Z" fill="#0369A1"/></svg>`
+            },
+            forest: {
+                gradient: 'from-emerald-950 via-emerald-800 to-teal-700',
+                svg: `<svg class="w-full h-full opacity-30" viewBox="0 0 400 240" preserveAspectRatio="none"><circle cx="300" cy="60" r="26" fill="#D1FAE5"/><path d="M0 180 L90 100 L180 180 Z" fill="#064E3B"/><path d="M130 190 L240 85 L350 190 Z" fill="#065F46"/><path d="M0 195 Q200 175 400 195 L400 240 L0 240 Z" fill="#022C22"/></svg>`
+            },
+            sunset: {
+                gradient: 'from-orange-600 via-amber-500 to-rose-500',
+                svg: `<svg class="w-full h-full opacity-30" viewBox="0 0 400 240" preserveAspectRatio="none"><circle cx="200" cy="145" r="55" fill="#FEF3C7"/><path d="M0 165 Q100 150 200 165 T400 160 L400 240 L0 240 Z" fill="#9A3412"/><path d="M0 195 Q150 180 300 200 T400 195 L400 240 L0 240 Z" fill="#7C2D12"/></svg>`
+            },
+            indigo: {
+                gradient: 'from-indigo-950 via-indigo-800 to-sky-700',
+                svg: `<svg class="w-full h-full opacity-30" viewBox="0 0 400 240" preserveAspectRatio="none"><rect x="30" y="100" width="24" height="140" fill="#E0E7FF"/><rect x="62" y="80" width="28" height="160" fill="#C7D2FE"/><rect x="98" y="110" width="24" height="130" fill="#A5B4FC"/><circle cx="315" cy="70" r="32" fill="#E0F2FE"/><path d="M0 195 Q200 175 400 195 L400 240 L0 240 Z" fill="#1E1B4B"/></svg>`
+            }
+        };
+
+        const CATEGORIES = ['全部', '北部', '中部', '南部', '東部', '離島', '在地美食', '我的收藏'];
+
+        // ==========================================
+        // 2. State Management & LocalStorage
+        // ==========================================
+        const STORAGE_KEYS = {
+            THEME: 'formosa_theme',
+            CUSTOM_POSTS: 'formosa_custom_posts',
+            LIKES: 'formosa_likes',
+            BOOKMARKS: 'formosa_bookmarks',
+            COMMENTS: 'formosa_comments'
+        };
+
+        let state = {
+            articles: [],
+            likedIds: [],
+            bookmarkedIds: [],
+            commentsMap: {},
+            activeCategory: '全部',
+            searchQuery: '',
+            currentReaderId: null,
+            // Budget calculator state
+            calc: {
+                days: 3,
+                people: 2,
+                transport: 'hsr',
+                hotel: 'boutique',
+                daily: 1200
+            }
+        };
+
+        function safeLoad(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSave(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.warn('localStorage save failed:', e);
+            }
+        }
+
+        function initApp() {
+            // Theme initialization
+            const savedTheme = safeLoad(STORAGE_KEYS.THEME, null);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+
+            // Load persisted user data
+            const customPosts = safeLoad(STORAGE_KEYS.CUSTOM_POSTS, []);
+            state.articles = [...customPosts, ...DEFAULT_ARTICLES];
+            state.likedIds = safeLoad(STORAGE_KEYS.LIKES, []);
+            state.bookmarkedIds = safeLoad(STORAGE_KEYS.BOOKMARKS, []);
+            state.commentsMap = safeLoad(STORAGE_KEYS.COMMENTS, {
+                'jiufen-tea': [
+                    { author: '林小語', text: '平日傍晚去九份真的完全不同氛圍，霧氣配紅燈籠太美了！', date: '2026-11-20' }
+                ],
+                'tainan-alleys': [
+                    { author: '陳阿翰', text: '中西區老宅咖啡廳每間都很有個性，配牛肉湯完美。', date: '2026-11-08' }
+                ]
+            });
+
+            // Bind search listener
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
+                renderArticles();
+            });
+
+            // Bind budget calculator listeners
+            initBudgetCalculator();
+
+            // Initial renders
+            renderFilterPills();
+            renderArticles();
+            updateStats();
+        }
+
+        // ==========================================
+        // 3. Theme & Toast Helpers
+        // ==========================================
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            safeSave(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total-posts').textContent = state.articles.length;
+            document.getElementById('stat-saved-posts').textContent = state.bookmarkedIds.length;
+            document.getElementById('nav-saved-count').textContent = state.bookmarkedIds.length;
+        }
+
+        // ==========================================
+        // 4. Filter Pills & Articles Grid
+        // ==========================================
+        function renderFilterPills() {
+            const container = document.getElementById('filter-pills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat;
+                const activeClasses = 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm';
+                const inactiveClasses = 'bg-white dark:bg-card-dark text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+                const label = cat === '我的收藏' ? `★ 我的收藏 (${state.bookmarkedIds.length})` : cat;
+                return `
+                    <button onclick="setCategory('${cat}')" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            state.activeCategory = cat;
+            renderFilterPills();
+            renderArticles();
+        }
+
+        function toggleSavedFilter() {
+            state.activeCategory = state.activeCategory === '我的收藏' ? '全部' : '我的收藏';
+            renderFilterPills();
+            renderArticles();
+            document.getElementById('articles-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            state.searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderArticles();
+        }
+
+        function resetFilters() {
+            state.activeCategory = '全部';
+            clearSearch();
+            renderFilterPills();
+            renderArticles();
+        }
+
+        function getFilteredArticles() {
+            return state.articles.filter(article => {
+                // Category filter
+                if (state.activeCategory === '我的收藏') {
+                    if (!state.bookmarkedIds.includes(article.id)) return false;
+                } else if (state.activeCategory === '在地美食') {
+                    const hasFoodTag = article.region === '在地美食' || (article.tags && article.tags.includes('在地美食'));
+                    if (!hasFoodTag) return false;
+                } else if (state.activeCategory !== '全部') {
+                    if (article.region !== state.activeCategory) return false;
+                }
+
+                // Search filter
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    const searchable = `${article.title} ${article.location} ${article.region} ${article.summary} ${(article.tags || []).join(' ')}`.toLowerCase();
+                    if (!searchable.includes(q)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function renderArticles() {
+            const grid = document.getElementById('articles-grid');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredArticles();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(article => {
+                const theme = COVER_THEMES[article.theme] || COVER_THEMES.ocean;
+                const isLiked = state.likedIds.includes(article.id);
+                const isBookmarked = state.bookmarkedIds.includes(article.id);
+                const displayLikes = article.likes + (isLiked ? 1 : 0);
+
+                return `
+                    <article class="group flex flex-col bg-white dark:bg-card-dark rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        <!-- Editorial Cover Visual -->
+                        <div onclick="openReaderModal('${article.id}')" class="relative h-52 cursor-pointer overflow-hidden bg-gradient-to-br ${theme.gradient}">
+                            <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+                                ${theme.svg}
+                            </div>
+                            <div class="absolute top-4 left-4 flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/90 dark:bg-slate-900/85 text-slate-900 dark:text-white backdrop-blur-sm shadow-sm">
+                                    ${article.region}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-black/30 text-white backdrop-blur-sm">
+                                    ${article.location}
+                                </span>
+                            </div>
+                            <button 
+                                onclick="event.stopPropagation(); toggleBookmark('${article.id}')" 
+                                aria-label="收藏文章"
+                                class="absolute top-4 right-4 p-2 rounded-full bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm text-slate-700 dark:text-slate-200 hover:scale-110 transition-transform shadow-sm"
+                            >
+                                <svg class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : 'fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                </svg>
+                            </button>
+                            <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11px] text-white/85 font-medium">
+                                <span>${article.date}</span>
+                                <span>閱讀約 ${article.readTime}</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 onclick="openReaderModal('${article.id}')" class="cursor-pointer font-serif text-xl font-bold text-slate-900 dark:text-white leading-snug mb-2.5 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors">
+                                ${article.title}
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 mb-5 flex-1">
+                                ${article.summary}
+                            </p>
+
+                            <!-- Tags & Footer Actions -->
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${(article.tags || []).slice(0, 2).map(t => `
+                                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${t}</span>
+                                    `).join('')}
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="toggleLike('${article.id}')" class="inline-flex items-center gap-1 text-xs font-medium ${isLiked ? 'text-rose-500' : 'text-slate-500 dark:text-slate-400 hover:text-rose-500'} transition-colors">
+                                        <svg class="w-4 h-4 ${isLiked ? 'fill-rose-500' : 'fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                        </svg>
+                                        <span>${displayLikes}</span>
+                                    </button>
+                                    <button onclick="openReaderModal('${article.id}')" class="text-xs font-semibold text-slate-900 dark:text-white hover:underline">
+                                        閱讀全文 →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. Likes & Bookmarks
+        // ==========================================
+        function toggleLike(id) {
+            const idx = state.likedIds.indexOf(id);
+            if (idx > -1) {
+                state.likedIds.splice(idx, 1);
+            } else {
+                state.likedIds.push(id);
+                showToast('感謝喜歡這篇遊記！');
+            }
+            safeSave(STORAGE_KEYS.LIKES, state.likedIds);
+            renderArticles();
+            if (state.currentReaderId === id) renderReaderContent(id);
+        }
+
+        function toggleBookmark(id) {
+            const idx = state.bookmarkedIds.indexOf(id);
+            if (idx > -1) {
+                state.bookmarkedIds.splice(idx, 1);
+                showToast('已從收藏清單移除');
+            } else {
+                state.bookmarkedIds.push(id);
+                showToast('已加入我的收藏');
+            }
+            safeSave(STORAGE_KEYS.BOOKMARKS, state.bookmarkedIds);
+            updateStats();
+            renderFilterPills();
+            renderArticles();
+            if (state.currentReaderId === id) renderReaderContent(id);
+        }
+
+        // ==========================================
+        // 6. Full Article Reader Modal & Comments
+        // ==========================================
+        function openReaderModal(id) {
+            state.currentReaderId = id;
+            renderReaderContent(id);
+            const modal = document.getElementById('reader-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReaderModal() {
+            state.currentReaderId = null;
+            const modal = document.getElementById('reader-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function renderReaderContent(id) {
+            const article = state.articles.find(a => a.id === id);
+            if (!article) return;
+
+            document.getElementById('reader-region-badge').textContent = article.region;
+            document.getElementById('reader-location').textContent = article.location;
+
+            const theme = COVER_THEMES[article.theme] || COVER_THEMES.ocean;
+            const isLiked = state.likedIds.includes(article.id);
+            const isBookmarked = state.bookmarkedIds.includes(article.id);
+            const displayLikes = article.likes + (isLiked ? 1 : 0);
+            const comments = state.commentsMap[article.id] || [];
+
+            const area = document.getElementById('reader-content-area');
+            area.innerHTML = `
+                <!-- Header Banner -->
+                <div class="relative h-56 sm:h-64 rounded-2xl overflow-hidden bg-gradient-to-br ${theme.gradient} flex items-end p-6 sm:p-8">
+                    <div class="absolute inset-0">${theme.svg}</div>
+                    <div class="relative z-10 text-white">
+                        <div class="text-xs font-medium opacity-85 mb-2">${article.date} ・ 閱讀約 ${article.readTime}</div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold leading-snug">${article.title}</h2>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-200/70 dark:border-slate-800/70">
+                    <div class="flex flex-wrap gap-2">
+                        ${(article.tags || []).map(t => `<span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${t}</span>`).join('')}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleLike('${article.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border ${isLiked ? 'border-rose-200 bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:border-rose-900' : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'} transition-colors">
+                            <svg class="w-4 h-4 ${isLiked ? 'fill-rose-500' : 'fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                            <span>喜歡 (${displayLikes})</span>
+                        </button>
+                        <button onclick="toggleBookmark('${article.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border ${isBookmarked ? 'border-amber-200 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-400' : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'} transition-colors">
+                            <svg class="w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : 'fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            <span>${isBookmarked ? '已收藏' : '收藏'}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Travelogue Body -->
+                <div class="space-y-5 text-base sm:text-[17px] text-slate-700 dark:text-slate-300 leading-[1.9] font-normal">
+                    ${article.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+                </div>
+
+                <!-- Traveler Tips Box -->
+                ${article.tips ? `
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center gap-2 font-serif font-bold text-slate-900 dark:text-white text-base">
+                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>旅人小貼士</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-xs sm:text-sm">
+                        <div>
+                            <div class="font-semibold text-slate-900 dark:text-white mb-1">交通方式</div>
+                            <div class="text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(article.tips.transport)}</div>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-slate-900 dark:text-white mb-1">最佳季節</div>
+                            <div class="text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(article.tips.season)}</div>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-slate-900 dark:text-white mb-1">必吃與必訪</div>
+                            <div class="text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(article.tips.mustTry)}</div>
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+
+                <!-- Comments Section -->
+                <div class="pt-6 border-t border-slate-200/70 dark:border-slate-800/70">
+                    <h4 class="font-serif text-lg font-bold text-slate-900 dark:text-white mb-4">旅人留言 (${comments.length})</h4>
+                    
+                    <form onsubmit="handleAddComment(event, '${article.id}')" class="mb-6 space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="comment-author" required placeholder="你的暱稱" class="sm:w-1/3 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                            <input type="text" id="comment-text" required placeholder="分享你的旅行心得或提問..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium hover:opacity-90 transition-opacity shrink-0">送出</button>
+                        </div>
+                    </form>
+
+                    <div class="space-y-3">
+                        ${comments.length === 0 ? `<p class="text-sm text-slate-400">目前還沒有留言，成為第一位分享心得的旅人吧！</p>` : comments.map(c => `
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(c.author)}</span>
+                                    <span class="text-[11px] text-slate-400">${c.date}</span>
+                                </div>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAddComment(e, articleId) {
+            e.preventDefault();
+            const author = document.getElementById('comment-author').value.trim();
+            const text = document.getElementById('comment-text').value.trim();
+            if (!author || !text) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            if (!state.commentsMap[articleId]) state.commentsMap[articleId] = [];
+            state.commentsMap[articleId].unshift({ author, text, date: today });
+            safeSave(STORAGE_KEYS.COMMENTS, state.commentsMap);
+
+            showToast('留言已發佈');
+            renderReaderContent(articleId);
+        }
+
+        // ==========================================
+        // 7. Create New Post Modal
+        // ==========================================
+        function openCreateModal() {
+            const modal = document.getElementById('create-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('create-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function handleCreatePost(e) {
+            e.preventDefault();
+            const title = document.getElementById('post-title').value.trim();
+            const region = document.getElementById('post-region').value;
+            const location = document.getElementById('post-location').value.trim();
+            const readTime = document.getElementById('post-readtime').value.trim();
+            const tagsRaw = document.getElementById('post-tags').value.trim();
+            const theme = document.getElementById('post-theme').value;
+            const summary = document.getElementById('post-summary').value.trim();
+            const contentRaw = document.getElementById('post-content').value.trim();
+
+            const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : [region, '台灣旅行'];
+            const paragraphs = contentRaw.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+            const newPost = {
+                id: 'custom-' + Date.now(),
+                title,
+                region,
+                location,
+                date: new Date().toISOString().split('T')[0],
+                readTime,
+                tags,
+                theme,
+                likes: 1,
+                summary,
+                paragraphs: paragraphs.length ? paragraphs : [summary],
+                tips: {
+                    transport: '建議出發前查詢最新台鐵、高鐵或在地公車班次。',
+                    season: '四季皆宜，可依當地氣候攜帶輕便雨具與防曬。',
+                    mustTry: '深入在地老街與巷弄，探索當季特色小吃。'
+                }
+            };
+
+            // Save to custom posts in localStorage
+            const customPosts = safeLoad(STORAGE_KEYS.CUSTOM_POSTS, []);
+            customPosts.unshift(newPost);
+            safeSave(STORAGE_KEYS.CUSTOM_POSTS, customPosts);
+
+            state.articles.unshift(newPost);
+            document.getElementById('create-post-form').reset();
+            closeCreateModal();
+
+            // Reset filters so user immediately sees their new post
+            state.activeCategory = '全部';
+            renderFilterPills();
+            renderArticles();
+            updateStats();
+            showToast('新遊記已成功發佈！');
+            document.getElementById('articles-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 8. Interactive Taiwan Trip Budget Calculator
+        // ==========================================
+        const TRANSPORT_RATES = {
+            hsr: { label: '高鐵', perPersonBase: 2600, perDayLocal: 350 },
+            tra: { label: '台鐵', perPersonBase: 1100, perDayLocal: 350 },
+            car: { label: '自駕租車', perDayCar: 2400 }, // shared by group
+            public: { label: '大眾運輸', perPersonBase: 600, perDayLocal: 250 }
+        };
+
+        const HOTEL_RATES = {
+            hostel: 850,
+            boutique: 2200,
+            resort: 4800
+        };
+
+        function initBudgetCalculator() {
+            const daysInput = document.getElementById('calc-days');
+            const peopleInput = document.getElementById('calc-people');
+            const dailyInput = document.getElementById('calc-daily');
+
+            daysInput.addEventListener('input', (e) => {
+                state.calc.days = parseInt(e.target.value, 10);
+                updateBudgetUI();
+            });
+            peopleInput.addEventListener('input', (e) => {
+                state.calc.people = parseInt(e.target.value, 10);
+                updateBudgetUI();
+            });
+            dailyInput.addEventListener('input', (e) => {
+                state.calc.daily = parseInt(e.target.value, 10);
+                updateBudgetUI();
+            });
+
+            document.querySelectorAll('#calc-transport-group button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.calc.transport = btn.dataset.transport;
+                    updateBudgetUI();
+                });
+            });
+
+            document.querySelectorAll('#calc-hotel-group button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.calc.hotel = btn.dataset.hotel;
+                    updateBudgetUI();
+                });
+            });
+
+            updateBudgetUI();
+        }
+
+        function updateBudgetUI() {
+            const { days, people, transport, hotel, daily } = state.calc;
+            const nights = Math.max(0, days - 1);
+
+            // Update labels
+            document.getElementById('calc-days-val').textContent = nights > 0 ? `${days} 天 ${nights} 夜` : `1 日輕旅`;
+            document.getElementById('calc-people-val').textContent = `${people} 人`;
+            document.getElementById('calc-daily-val').textContent = `NT$ ${daily.toLocaleString()}`;
+            document.getElementById('calc-badge-summary').textContent = `${days} 天・${people} 人`;
+
+            // Style option buttons
+            document.querySelectorAll('#calc-transport-group button').forEach(btn => {
+                const active = btn.dataset.transport === transport;
+                btn.className = `calc-opt-btn p-3 rounded-2xl border text-left transition-all ${
+                    active
+                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                }`;
+            });
+
+            document.querySelectorAll('#calc-hotel-group button').forEach(btn => {
+                const active = btn.dataset.hotel === hotel;
+                btn.className = `calc-opt-btn p-3.5 rounded-2xl border text-left transition-all ${
+                    active
+                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                }`;
+            });
+
+            // Calculate costs
+            let transportCost = 0;
+            if (transport === 'car') {
+                const carsNeeded = Math.ceil(people / 4);
+                transportCost = carsNeeded * TRANSPORT_RATES.car.perDayCar * days;
+            } else {
+                const rate = TRANSPORT_RATES[transport];
+                transportCost = (rate.perPersonBase + rate.perDayLocal * days) * people;
+            }
+
+            const hotelCost = HOTEL_RATES[hotel] * nights * people;
+            const foodCost = daily * days * people;
+            const totalCost = transportCost + hotelCost + foodCost;
+            const perPerson = Math.round(totalCost / people);
+
+            // Percentages
+            const pctT = totalCost ? Math.round((transportCost / totalCost) * 100) : 0;
+            const pctH = totalCost ? Math.round((hotelCost / totalCost) * 100) : 0;
+            const pctF = Math.max(0, 100 - pctT - pctH);
+
+            // Render numbers
+            document.getElementById('calc-total-cost').textContent = `NT$ ${totalCost.toLocaleString()}`;
+            document.getElementById('calc-per-person').textContent = `NT$ ${perPerson.toLocaleString()}`;
+            document.getElementById('cost-transport').textContent = `NT$ ${transportCost.toLocaleString()}`;
+            document.getElementById('cost-hotel').textContent = `NT$ ${hotelCost.toLocaleString()}`;
+            document.getElementById('cost-food').textContent = `NT$ ${foodCost.toLocaleString()}`;
+
+            document.getElementById('pct-transport').textContent = `(${pctT}%)`;
+            document.getElementById('pct-hotel').textContent = `(${pctH}%)`;
+            document.getElementById('pct-food').textContent = `(${pctF}%)`;
+
+            document.getElementById('bar-transport').style.width = `${pctT}%`;
+            document.getElementById('bar-hotel').style.width = `${pctH}%`;
+            document.getElementById('bar-food').style.width = `${pctF}%`;
+        }
+
+        // Utility: Escape HTML to prevent XSS in user-generated content
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close modals on Escape key or backdrop click
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeReaderModal();
+                closeCreateModal();
+            }
+        });
+        document.getElementById('reader-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'reader-modal') closeReaderModal();
+        });
+        document.getElementById('create-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'create-modal') closeCreateModal();
+        });
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
